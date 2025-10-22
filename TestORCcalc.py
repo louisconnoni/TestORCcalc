@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -8,7 +9,7 @@ component_data = pd.read_csv("ORC r245fa efficiency curve data1.csv", skiprows=3
 electricity_prices = pd.read_csv("Retail Price 2.csv", header=None)
 
 # --- Prepare Electricity Price Dictionary ---
-price_dict = {row[1].strip("'"): float(row[0]) for _, row in electricity_prices.iterrows()}
+price_dict = {str(row[1]).strip("'"): float(row[0]) for _, row in electricity_prices.iterrows()}
 state_codes = list(price_dict.keys())
 
 # --- Streamlit UI ---
@@ -38,8 +39,11 @@ def interpolate_efficiency(temp):
     return np.interp(temp, efficiency_data['Unnamed: 0'], efficiency_data['ORC eff'])
 
 def interpolate_investment(it_kw):
-    it_values = component_data[11].dropna().values
-    investment_values = component_data[36].dropna().values
+    it_values_raw = pd.to_numeric(component_data[11], errors='coerce')
+    investment_values_raw = pd.to_numeric(component_data[36], errors='coerce')
+    valid_mask = it_values_raw.notna() & investment_values_raw.notna()
+    it_values = it_values_raw[valid_mask].values
+    investment_values = investment_values_raw[valid_mask].values
     return np.interp(it_kw, it_values, investment_values)
 
 # --- Calculations ---
@@ -49,13 +53,13 @@ investment_cost = interpolate_investment(it_load_kw)
 net_heat_input = it_load_kw * (1 - heat_loss_percent / 100)
 energy_savings_kw = net_heat_input * orc_efficiency * (1 - power_loss_percent / 100)
 annual_savings_cad = energy_savings_kw * electricity_cost * 24 * 365 / 100
-carbon_factor = 0.4  # tons CO₂/MWh
+carbon_factor = 0.4  # tons CO/MWh
 carbon_savings_megatons = energy_savings_kw * 24 * 365 * carbon_factor / 1e6
 payback_period_years = investment_cost / annual_savings_cad if annual_savings_cad > 0 else None
 
 # --- Output ---
 st.header("Results")
-st.write(f"💰 **Payback Period (years):** {payback_period_years:.2f}" if payback_period_years else "💰 **Payback Period (years):** N/A")
-st.write(f"💵 **Initial Investment (CAD):** ${investment_cost:,.2f}")
-st.write(f"⚡ **Energy Savings (kW):** {energy_savings_kw:,.2f}")
-st.write(f"🌍 **Carbon Savings (Megatons CO₂/year):** {carbon_savings_megatons:.4f}")
+st.write(f"f4b0 **Payback Period (years):** {payback_period_years:.2f}" if payback_period_years else "f4b0 **Payback Period (years):** N/A")
+st.write(f"f4b5 **Initial Investment (CAD):** ${investment_cost:,.2f}")
+st.write(f"26a1 **Energy Savings (kW):** {energy_savings_kw:,.2f}")
+st.write(f"f30d **Carbon Savings (Megatons CO/year):** {carbon_savings_megatons:.4f}")
