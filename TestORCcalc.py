@@ -59,4 +59,3 @@ st.write(f"💰 **Payback Period (years):** {payback_period_years:.2f}" if payba
 st.write(f"💵 **Initial Investment (CAD):** ${investment_cost:,.2f}")
 st.write(f"⚡ **Energy Savings (kW):** {energy_savings_kw:,.2f}")
 st.write(f"🌍 **Carbon Savings (Megatons CO₂/year):** {carbon_savings_megatons:.4f}")
-``
