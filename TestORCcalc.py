@@ -35,7 +35,7 @@ electricity_cost = price_dict.get(location, 10.0)
 
 # --- Interpolation Functions ---
 def interpolate_efficiency(temp):
-    return np.interp(temp, efficiency_data["T"], efficiency_data["ORC eff"])
+    return np.interp(temp, efficiency_data['Unnamed: 0'], efficiency_data['ORC eff'])
 
 def interpolate_investment(it_kw):
     it_values = component_data[11].dropna().values
